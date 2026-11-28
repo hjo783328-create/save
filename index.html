@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>쿨냥🫧</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1f3a4d;
+  --mute:#6b8696;
+  --foam:#ffffff;
+  --mist:#eef8fd;
+  --sky:#d6eefa;
+  --line:#cde3ee;
+  --deep:#3b8fc0;
+  --heart:#ff6f9c;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  font-family:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  color:var(--ink);
+  background:#cfe5f0;
+  -webkit-tap-highlight-color:transparent;
+}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+
+#app{position:relative;max-width:480px;height:100dvh;margin:0 auto;background:var(--mist);overflow:hidden}
+.screen{position:absolute;inset:0;display:none;flex-direction:column}
+.screen.active{display:flex}
+.layer{position:absolute;inset:0;background-size:cover;background-position:center;z-index:0}
+
+/* ---------- login ---------- */
+#screen-login{align-items:center;justify-content:center;padding:24px;background:linear-gradient(170deg,#e6f6fd,#d3ecf8 60%,#f5e3ee)}
+.login-card{width:100%;max-width:320px;background:rgba(255,255,255,.85);border-radius:28px;padding:28px 24px;text-align:center;box-shadow:0 12px 40px rgba(59,143,192,.18)}
+.login-card h1{margin:0 0 6px;font-size:22px;font-weight:400}
+.login-card p{margin:0 0 18px;color:var(--mute);font-size:14px}
+.field{width:100%;height:48px;border:1.5px solid var(--line);border-radius:14px;padding:0 14px;background:#fff;font-size:16px}
+.err{min-height:20px;margin:8px 0 0;color:#d0456f;font-size:13px}
+.btn{height:48px;padding:0 22px;border-radius:24px;background:var(--deep);color:#fff;font-size:16px}
+.btn.full{width:100%;margin-top:8px}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btn.small{height:40px;padding:0 16px;font-size:14px}
+
+/* ---------- profile ---------- */
+#screen-profile{align-items:center;justify-content:center;text-align:center}
+#screen-profile .layer{background-image:linear-gradient(170deg,#dff3fc,#bfe3f4 55%,#f3d9e6)}
+#screen-profile .veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.55));z-index:1}
+.top-actions{position:absolute;top:calc(var(--safe-top) + 10px);right:10px;z-index:3}
+.icon-btn{width:44px;height:44px;border-radius:22px;font-size:20px;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.7)}
+.p-body{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:6px;padding:24px}
+.avatar{width:132px;height:132px;border-radius:50%;background:#fff center/cover no-repeat;border:4px solid #fff;box-shadow:0 10px 30px rgba(59,143,192,.28);display:flex;align-items:center;justify-content:center;font-size:56px}
+.p-role{margin-top:14px;font-size:13px;color:var(--mute)}
+.p-name{margin:0 0 14px;font-size:30px;font-weight:400}
+
+/* ---------- chat ---------- */
+#screen-chat .layer{background-color:var(--mist)}
+.c-head{position:relative;z-index:2;display:flex;align-items:center;gap:4px;padding:calc(var(--safe-top) + 6px) 8px 6px;background:rgba(255,255,255,.88);border-bottom:1px solid var(--line)}
+.c-title{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.c-title b{font-weight:400;font-size:17px}
+.c-title span{font-size:12px;color:var(--heart)}
+#list{position:relative;z-index:1;flex:1;overflow-y:auto;padding:12px 12px 8px;display:flex;flex-direction:column;overscroll-behavior:contain}
+.empty{margin:auto;text-align:center;color:var(--mute);font-size:14px;line-height:1.6;background:rgba(255,255,255,.7);padding:12px 16px;border-radius:16px}
+.msg{display:flex;flex-direction:column;align-items:flex-start;max-width:80%;margin:5px 0}
+.msg.me{align-self:flex-end;align-items:flex-end}
+.nick{font-size:12px;color:var(--mute);margin:0 6px 3px}
+.row{display:flex;align-items:flex-end;gap:6px}
+.msg.me .row{flex-direction:row-reverse}
+.bubble{padding:9px 13px;border-radius:18px 18px 18px 6px;background:#fff;border:1px solid var(--line);font-size:15px;line-height:1.5;white-space:pre-wrap;word-break:break-word;text-align:left;max-width:100%}
+.msg.me .bubble{background:var(--deep);color:#fff;border-color:var(--deep);border-radius:18px 18px 6px 18px}
+.quote{margin-bottom:6px;padding-left:8px;border-left:3px solid currentColor;font-size:12.5px;opacity:.75;white-space:pre-wrap}
+.time{font-size:11px;color:var(--mute);flex:none}
+.err-bar{position:relative;z-index:2;margin:0;padding:8px 14px;background:#ffe8ef;color:#a02a52;font-size:13px;display:none}
+.err-bar.on{display:block}
+.reply-chip{position:relative;z-index:2;display:none;align-items:center;gap:8px;padding:8px 12px;background:#fff;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+.reply-chip.on{display:flex}
+.reply-chip span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{position:relative;z-index:2;display:flex;gap:8px;padding:8px 10px calc(var(--safe-bottom) + 8px);background:rgba(255,255,255,.92);border-top:1px solid var(--line)}
+.bar .field{flex:1;min-width:0;height:46px;border-radius:23px}
+.send{width:46px;height:46px;border-radius:23px;background:var(--heart);color:#fff;font-size:18px;flex:none}
+.send:disabled{opacity:.5}
+
+/* ---------- overlays ---------- */
+.overlay{position:fixed;inset:0;z-index:20;background:rgba(20,40,55,.42);display:none;align-items:center;justify-content:center;padding:20px}
+.overlay.on{display:flex}
+.dialog{width:100%;max-width:320px;background:#fff;border-radius:22px;padding:22px 20px 16px;text-align:center}
+.dialog p{margin:0 0 18px;font-size:16px;line-height:1.5;white-space:pre-line}
+.dialog .btns{display:flex;gap:8px}
+.dialog .btns .btn{flex:1}
+#sheet{align-items:flex-end;padding:0}
+.sheet{width:100%;max-width:480px;max-height:88dvh;overflow-y:auto;background:#fff;border-radius:24px 24px 0 0;padding:20px 18px calc(var(--safe-bottom) + 20px)}
+.sheet h2{margin:0 0 14px;font-size:19px;font-weight:400}
+.set{padding:12px 0;border-top:1px solid var(--line)}
+.set:first-of-type{border-top:0}
+.set label.t{display:block;margin-bottom:8px;font-size:14px;color:var(--mute)}
+.inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.inline .field{flex:1;min-width:140px}
+.file{position:relative;overflow:hidden;display:inline-flex;align-items:center}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.seg{display:flex;gap:8px}
+.seg label{flex:1}
+.seg input{position:absolute;opacity:0}
+.seg span{display:block;text-align:center;padding:10px 0;border:1.5px solid var(--line);border-radius:14px;font-size:15px}
+.seg input:checked+span{border-color:var(--deep);background:#e3f3fb}
+.seg input:focus-visible+span{outline:3px solid var(--deep);outline-offset:2px}
+#toast{position:fixed;left:50%;bottom:calc(var(--safe-bottom) + 90px);transform:translateX(-50%);z-index:40;background:rgba(31,58,77,.92);color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;display:none;max-width:86vw;text-align:center}
+#toast.on{display:block}
+#fx{position:fixed;inset:0;z-index:15;pointer-events:none}
+@media (prefers-reduced-motion:reduce){#fx{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- 비밀번호 -->
+  <section id="screen-login" class="screen active">
+    <form class="login-card" id="login-form" autocomplete="off">
+      <h1 id="login-title">쿨냥🫧</h1>
+      <p>비밀번호를 입력하세요.</p>
+      <input class="field" id="pw" type="password" placeholder="비밀번호" aria-label="비밀번호" autocomplete="off">
+      <p class="err" id="pw-err" role="alert"></p>
+      <button class="btn full" type="submit">로그인</button>
+    </form>
+  </section>
+
+  <!-- 프로필 -->
+  <section id="screen-profile" class="screen">
+    <div class="layer" id="p-bg"></div>
+    <div class="veil"></div>
+    <div class="top-actions"><button class="icon-btn" id="settings-p" aria-label="설정">⚙️</button></div>
+    <div class="p-body">
+      <div class="avatar" id="p-avatar">🐱</div>
+      <div class="p-role">ARTIST</div>
+      <h1 class="p-name" id="p-name">쿨냥</h1>
+      <button class="btn" id="go-chat">채팅하기</button>
+    </div>
+  </section>
+
+  <!-- 채팅 -->
+  <section id="screen-chat" class="screen">
+    <div class="layer" id="c-bg"></div>
+    <header class="c-head">
+      <button class="icon-btn" id="back" aria-label="뒤로">←</button>
+      <div class="c-title"><b id="c-name">쿨냥</b><span>𝒃𝒖𝒃𝒃𝒍𝒆 ♡</span></div>
+      <button class="icon-btn" id="settings-c" aria-label="설정">⚙️</button>
+    </header>
+    <p class="err-bar" id="c-err"></p>
+    <div id="list" aria-live="polite"></div>
+    <div class="reply-chip" id="reply-chip"><span id="reply-text"></span><button class="icon-btn" id="reply-x" aria-label="답장 취소">✕</button></div>
+    <form class="bar" id="send-form" autocomplete="off">
+      <input class="field" id="msg" maxlength="500" placeholder="메시지를 입력하세요" aria-label="메시지">
+      <button class="send" id="send" type="submit" aria-label="보내기">➤</button>
+    </form>
+  </section>
+</div>
+
+<!-- 확인 창 -->
+<div class="overlay" id="dlg" role="dialog" aria-modal="true">
+  <div class="dialog">
+    <p id="dlg-text"></p>
+    <div class="btns">
+      <button class="btn ghost" id="dlg-cancel">취소</button>
+      <button class="btn" id="dlg-ok">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- 설정 -->
+<div class="overlay" id="sheet" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <h2>설정</h2>
+    <div class="set">
+      <label class="t" for="nick-in">닉네임</label>
+      <div class="inline">
+        <input class="field" id="nick-in" maxlength="12">
+        <button class="btn small" id="nick-save">저장</button>
+      </div>
+    </div>
+    <div class="set">
+      <span class="t" style="display:block;margin-bottom:8px;font-size:14px;color:var(--mute)">프로필 사진</span>
+      <div class="inline">
+        <span class="file btn small ghost">사진 선택<input type="file" accept="image/*" id="f-avatar" aria-label="프로필 사진 선택"></span>
+        <button class="btn small ghost" data-reset="avatar">기본값</button>
+      </div>
+    </div>
+    <div class="set">
+      <span class="t" style="display:block;margin-bottom:8px;font-size:14px;color:var(--mute)">채팅 화면 배경</span>
+      <div class="inline">
+        <span class="file btn small ghost">사진 선택<input type="file" accept="image/*" id="f-chatbg" aria-label="채팅 배경 선택"></span>
+        <button class="btn small ghost" data-reset="chatbg">기본값</button>
+      </div>
+    </div>
+    <div class="set">
+      <span class="t" style="display:block;margin-bottom:8px;font-size:14px;color:var(--mute)">프로필 화면 배경</span>
+      <div class="inline">
+        <span class="file btn small ghost">사진 선택<input type="file" accept="image/*" id="f-profbg" aria-label="프로필 배경 선택"></span>
+        <button class="btn small ghost" data-reset="profbg">기본값</button>
+      </div>
+    </div>
+    <div class="set">
+      <span class="t" style="display:block;margin-bottom:8px;font-size:14px;color:var(--mute)">효과</span>
+      <div class="seg" id="fx-seg">
+        <label><input type="radio" name="fx" value="none"><span>없음</span></label>
+        <label><input type="radio" name="fx" value="snow"><span>눈</span></label>
+        <label><input type="radio" name="fx" value="sakura"><span>벚꽃</span></label>
+      </div>
+    </div>
+    <button class="btn full ghost" id="sheet-close">닫기</button>
+  </div>
+</div>
+
+<div id="toast" role="status"></div>
+<canvas id="fx"></canvas>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getFirestore, collection, addDoc, deleteDoc, doc, query, orderBy, limitToLast, onSnapshot, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+/* ================= 여기만 고치면 돼요 ================= */
+const ARTIST_NAME = "쿨냥";      // 아티스트 이름
+const PASSWORD    = "0000";      // 입장 비밀번호 (꼭 바꾸세요)
+const firebaseConfig = {
+  apiKey: "AIzaSyDO5vuI05Xo4qcjiM8cartTIYfszzOmBQI",
+  authDomain: "save-132bf.firebaseapp.com",
+  projectId: "save-132bf",
+  storageBucket: "save-132bf.firebasestorage.app",
+  messagingSenderId: "896952159126",
+  appId: "1:896952159126:web:fd59229c679c2ab4c0abb7"
+};
+/* ===================================================== */
+
+const $ = s => document.querySelector(s);
+const store = {
+  get(k, d = null){ try { const v = localStorage.getItem(k); return v === null ? d : v; } catch { return d; } },
+  set(k, v){ try { localStorage.setItem(k, v); return true; } catch { return false; } },
+  del(k){ try { localStorage.removeItem(k); } catch {} }
+};
+
+document.title = ARTIST_NAME + "🫧";
+$("#login-title").textContent = ARTIST_NAME + "🫧";
+$("#p-name").textContent = ARTIST_NAME;
+$("#c-name").textContent = ARTIST_NAME;
+
+/* ---------- 내 기기 정보 ---------- */
+let device = store.get("device");
+if (!device) {
+  device = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now());
+  store.set("device", device);
+}
+let nick = store.get("nick") || ("익명" + Math.floor(100 + Math.random() * 900));
+store.set("nick", nick);
+
+/* ---------- 화면 전환 ---------- */
+function show(id){
+  document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === id));
+}
+
+/* ---------- 토스트 ---------- */
+let toastTimer = 0;
+function toast(t){
+  const el = $("#toast");
+  el.textContent = t; el.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("on"), 2200);
+}
+
+/* ---------- 확인 창 ---------- */
+let dlgOk = null;
+function confirmDlg(text, okLabel, onOk){
+  $("#dlg-text").textContent = text;
+  $("#dlg-ok").textContent = okLabel;
+  dlgOk = onOk;
+  $("#dlg").classList.add("on");
+  $("#dlg-ok").focus();
+}
+function closeDlg(){ $("#dlg").classList.remove("on"); dlgOk = null; }
+$("#dlg-cancel").onclick = closeDlg;
+$("#dlg").addEventListener("click", e => { if (e.target.id === "dlg") closeDlg(); });
+$("#dlg-ok").onclick = () => { const f = dlgOk; closeDlg(); if (f) f(); };
+
+/* ---------- 로그인 ---------- */
+$("#login-form").addEventListener("submit", e => {
+  e.preventDefault();
+  if ($("#pw").value === PASSWORD) {
+    store.set("authed", "1");
+    $("#pw").value = ""; $("#pw-err").textContent = "";
+    show("screen-profile");
+  } else {
+    $("#pw-err").textContent = "비밀번호가 올바르지 않습니다.";
+  }
+});
+if (store.get("authed") === "1") show("screen-profile");
+
+/* ---------- 꾸미기 (내 기기에만 저장) ---------- */
+function applyLook(){
+  const av = store.get("img_avatar");
+  const pa = $("#p-avatar");
+  pa.style.backgroundImage = av ? `url("${av}")` : "";
+  pa.textContent = av ? "" : "🐱";
+  const pb = store.get("img_profbg");
+  $("#p-bg").style.backgroundImage = pb ? `url("${pb}")` : "";
+  const cb = store.get("img_chatbg");
+  $("#c-bg").style.backgroundImage = cb ? `url("${cb}")` : "";
+  const fx = store.get("fx") || "none";
+  document.querySelectorAll('input[name="fx"]').forEach(r => r.checked = r.value === fx);
+  setEffect(fx);
+}
+
+function fileToDataURL(file, maxSide, quality){
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const r = Math.min(1, maxSide / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * r);
+      c.height = Math.round(img.height * r);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL("image/jpeg", quality));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("load")); };
+    img.src = url;
+  });
+}
+async function pickImage(input, key, maxSide){
+  const f = input.files[0];
+  if (!f) return;
+  try {
+    const data = await fileToDataURL(f, maxSide, 0.8);
+    if (!store.set(key, data)) { toast("사진이 너무 커서 저장하지 못했어요."); return; }
+    applyLook(); toast("저장했어요.");
+  } catch { toast("사진을 불러오지 못했어요."); }
+  input.value = "";
+}
+$("#f-avatar").onchange  = e => pickImage(e.target, "img_avatar", 400);
+$("#f-chatbg").onchange  = e => pickImage(e.target, "img_chatbg", 900);
+$("#f-profbg").onchange  = e => pickImage(e.target, "img_profbg", 900);
+document.querySelectorAll("[data-reset]").forEach(b => b.onclick = () => {
+  const map = { avatar: "img_avatar", chatbg: "img_chatbg", profbg: "img_profbg" };
+  store.del(map[b.dataset.reset]); applyLook(); toast("기본값으로 돌렸어요.");
+});
+document.querySelectorAll('input[name="fx"]').forEach(r => r.onchange = () => {
+  store.set("fx", r.value); applyLook();
+});
+
+/* ---------- 설정 창 ---------- */
+function openSheet(){ $("#nick-in").value = nick; $("#sheet").classList.add("on"); }
+function closeSheet(){ $("#sheet").classList.remove("on"); }
+$("#settings-p").onclick = openSheet;
+$("#settings-c").onclick = openSheet;
+$("#sheet-close").onclick = closeSheet;
+$("#sheet").addEventListener("click", e => { if (e.target.id === "sheet") closeSheet(); });
+$("#nick-save").onclick = () => {
+  const v = $("#nick-in").value.trim().slice(0, 12);
+  if (!v) { toast("닉네임을 입력해 주세요."); return; }
+  nick = v; store.set("nick", nick); toast("닉네임을 저장했어요.");
+};
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  closeDlg(); closeSheet();
+});
+
+/* ---------- 눈 / 벚꽃 효과 ---------- */
+const cv = $("#fx"), ctx = cv.getContext("2d");
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let parts = [], raf = 0, mode = "none";
+function resizeFx(){ cv.width = innerWidth; cv.height = innerHeight; }
+addEventListener("resize", resizeFx); resizeFx();
+function spawn(init){
+  return {
+    x: Math.random() * cv.width,
+    y: init ? Math.random() * cv.height : -12,
+    r: mode === "snow" ? 1.5 + Math.random() * 3 : 4 + Math.random() * 4,
+    vy: 0.5 + Math.random() * 1.2,
+    vx: (Math.random() - 0.5) * 0.6,
+    a: Math.random() * 6.28,
+    va: (Math.random() - 0.5) * 0.05
+  };
+}
+function loop(){
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  for (const p of parts) {
+    p.y += p.vy; p.x += p.vx + Math.sin(p.y / 40) * 0.35; p.a += p.va;
+    if (p.y > cv.height + 12) Object.assign(p, spawn(false));
+    if (mode === "snow") {
+      ctx.fillStyle = "rgba(255,255,255,.9)";
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.28); ctx.fill();
+    } else {
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a);
+      ctx.fillStyle = "rgba(255,170,200,.85)";
+      ctx.beginPath(); ctx.ellipse(0, 0, p.r, p.r * 0.55, 0, 0, 6.28); ctx.fill();
+      ctx.restore();
+    }
+  }
+  raf = requestAnimationFrame(loop);
+}
+function setEffect(m){
+  mode = m;
+  cancelAnimationFrame(raf);
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  parts = [];
+  if (m === "none" || reduced) return;
+  const n = m === "snow" ? 70 : 38;
+  for (let i = 0; i < n; i++) parts.push(spawn(true));
+  loop();
+}
+
+/* ---------- Firebase 채팅 ---------- */
+let db = null, unsub = null, first = true;
+try {
+  db = getFirestore(initializeApp(firebaseConfig));
+} catch (e) {
+  console.error(e);
+}
+const errBar = $("#c-err");
+function showErr(t){ errBar.textContent = t; errBar.classList.add("on"); }
+function clearErr(){ errBar.classList.remove("on"); }
+
+const timeFmt = new Intl.DateTimeFormat("ko-KR", { hour: "numeric", minute: "2-digit" });
+let replyTarget = null;
+
+function setReply(m){
+  replyTarget = m;
+  $("#reply-chip").classList.toggle("on", !!m);
+  if (m) $("#reply-text").textContent = m.nick + ": " + m.text;
+  if (m) $("#msg").focus();
+}
+$("#reply-x").onclick = () => setReply(null);
+
+function render(items){
+  const list = $("#list");
+  const nearBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 140;
+  list.replaceChildren();
+  if (!items.length) {
+    const e = document.createElement("div");
+    e.className = "empty";
+    e.textContent = "아직 메시지가 없어요.\n첫 메시지를 남겨보세요.";
+    e.style.whiteSpace = "pre-line";
+    list.append(e);
+  }
+  for (const m of items) {
+    const mine = m.device === device;
+    const wrap = document.createElement("div");
+    wrap.className = "msg" + (mine ? " me" : "");
+    if (!mine) {
+      const n = document.createElement("div");
+      n.className = "nick"; n.textContent = m.nick;
+      wrap.append(n);
+    }
+    const row = document.createElement("div"); row.className = "row";
+    const b = document.createElement("button");
+    b.className = "bubble"; b.type = "button";
+    if (m.replyTo) {
+      const q = document.createElement("div");
+      q.className = "quote";
+      q.textContent = m.replyTo.nick + ": " + m.replyTo.text;
+      b.append(q);
+    }
+    b.append(document.createTextNode(m.text));
+    b.onclick = () => {
+      if (mine) confirmDlg("이 메시지를 삭제할까요?\n모든 사용자에게서 사라져요.", "삭제하기", async () => {
+        try { await deleteDoc(doc(db, "messages", m.id)); }
+        catch { toast("삭제하지 못했어요."); }
+      });
+      else confirmDlg("이 메시지에 답장을 보낼까요? 😆", "답장하기", () => setReply({ nick: m.nick, text: m.text.slice(0, 80) }));
+    };
+    const t = document.createElement("span");
+    t.className = "time"; t.textContent = m.ts ? timeFmt.format(m.ts) : "";
+    row.append(b, t);
+    wrap.append(row);
+    list.append(wrap);
+  }
+  if (nearBottom || first) { list.scrollTop = list.scrollHeight; first = false; }
+}
+
+function startChat(){
+  if (unsub) return;
+  if (!db) { showErr("Firebase 설정에 문제가 있어요. firebaseConfig를 확인해 주세요."); return; }
+  const q = query(collection(db, "messages"), orderBy("ts"), limitToLast(200));
+  unsub = onSnapshot(q, snap => {
+    clearErr();
+    render(snap.docs.map(d => {
+      const v = d.data({ serverTimestamps: "estimate" });
+      return { id: d.id, nick: v.nick || "익명", text: v.text || "", device: v.device, replyTo: v.replyTo || null, ts: v.ts ? v.ts.toDate() : null };
+    }));
+  }, err => {
+    console.error(err);
+    showErr("메시지를 불러오지 못했어요. Firestore 규칙과 apiKey를 확인해 주세요.");
+  });
+}
+
+let sending = false;
+$("#send-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const input = $("#msg");
+  const text = input.value.trim();
+  if (!text || sending || !db) return;
+  sending = true; $("#send").disabled = true;
+  try {
+    await addDoc(collection(db, "messages"), {
+      nick, text: text.slice(0, 500), device,
+      replyTo: replyTarget ? { nick: replyTarget.nick, text: replyTarget.text } : null,
+      ts: serverTimestamp()
+    });
+    input.value = ""; setReply(null);
+  } catch (err) {
+    console.error(err);
+    toast("보내지 못했어요. 잠시 후 다시 시도해 주세요.");
+  }
+  sending = false; $("#send").disabled = false; input.focus();
+});
+
+$("#go-chat").onclick = () => { show("screen-chat"); startChat(); };
+$("#back").onclick = () => show("screen-profile");
+
+applyLook();
+</script>
+</body>
+</html>
